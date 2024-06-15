@@ -1,0 +1,31 @@
+---
+- name: Install nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+  become: true
+
+- name: Create sites directory
+  file:
+    path: /etc/nginx/sites-available
+    state: directory
+    mode: '0755'
+  become: true
+
+- name: Deploy site configs
+  template:
+    src: site.conf.j2
+    dest: "/etc/nginx/sites-available/{{ item.server_name }}.conf"
+  loop: "{{ nginx_sites }}"
+  notify: reload nginx
+  become: true
+
+- name: Enable sites
+  file:
+    src: "/etc/nginx/sites-available/{{ item.server_name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ item.server_name }}.conf"
+    state: link
+  loop: "{{ nginx_sites }}"
+  notify: reload nginx
+  become: true

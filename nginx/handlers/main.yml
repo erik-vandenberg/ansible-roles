@@ -1,0 +1,12 @@
+---
+- name: reload nginx
+  systemd:
+    name: nginx
+    state: reloaded
+  become: true
+
+- name: restart nginx
+  systemd:
+    name: nginx
+    state: restarted
+  become: true
