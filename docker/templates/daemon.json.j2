@@ -1,0 +1,12 @@
+{
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "{{ docker_log_max_size | default('10m') }}",
+    "max-file": "{{ docker_log_max_file | default('3') }}"
+  },
+  "storage-driver": "overlay2",
+  "live-restore": true,
+  "default-address-pools": [
+    {"base": "172.17.0.0/16", "size": 24}
+  ]
+}
