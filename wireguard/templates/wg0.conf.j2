@@ -1,0 +1,16 @@
+[Interface]
+Address = {{ wg_server_address | default('10.100.0.1/24') }}
+ListenPort = {{ wg_listen_port | default(51820) }}
+PrivateKey = {{ wg_private_key.stdout }}
+PostUp = iptables -A FORWARD -i wg0 -j ACCEPT; iptables -t nat -A POSTROUTING -o {{ wg_interface | default('eth0') }} -j MASQUERADE
+PostDown = iptables -D FORWARD -i wg0 -j ACCEPT; iptables -t nat -D POSTROUTING -o {{ wg_interface | default('eth0') }} -j MASQUERADE
+
+{% for peer in wg_peers | default([]) %}
+[Peer]
+PublicKey = {{ peer.public_key }}
+AllowedIPs = {{ peer.allowed_ips }}
+{% if peer.endpoint is defined %}
+Endpoint = {{ peer.endpoint }}
+{% endif %}
+
+{% endfor %}
