@@ -1,0 +1,56 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  become: true
+
+- name: Install common packages
+  apt:
+    name:
+      - vim
+      - htop
+      - curl
+      - wget
+      - git
+      - jq
+      - unzip
+      - fail2ban
+      - ufw
+      - ntp
+    state: present
+  become: true
+
+- name: Configure UFW defaults
+  ufw:
+    direction: incoming
+    policy: deny
+  become: true
+
+- name: Allow SSH
+  ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+  become: true
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+  become: true
+
+- name: Disable root SSH login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^PermitRootLogin'
+    line: 'PermitRootLogin no'
+  notify: restart sshd
+  become: true
+
+- name: Disable password auth
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^PasswordAuthentication'
+    line: 'PasswordAuthentication no'
+  notify: restart sshd
+  become: true
