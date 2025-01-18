@@ -1,0 +1,16 @@
+---
+- name: Base configuration for all servers
+  hosts: all
+  roles:
+    - common
+
+- name: Configure web servers
+  hosts: webservers
+  roles:
+    - docker
+    - nginx
+
+- name: Configure VPN server
+  hosts: vpn
+  roles:
+    - wireguard
