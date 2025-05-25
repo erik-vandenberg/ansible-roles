@@ -1,0 +1,18 @@
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Check nginx is installed
+      command: nginx -v
+      register: result
+      changed_when: false
+
+    - name: Assert nginx is running
+      systemd:
+        name: nginx
+      register: nginx_service
+
+    - name: Verify nginx is active
+      assert:
+        that:
+          - nginx_service.status.ActiveState == 'active'

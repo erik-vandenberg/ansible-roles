@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  vars:
+    nginx_sites:
+      - server_name: test.local
+        root: /var/www/test
+  roles:
+    - role: nginx
